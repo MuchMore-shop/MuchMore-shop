@@ -9,7 +9,7 @@
 </style>
 </head>
 <body>
-<header><div class="wrap top"><div class="brand">MUCH MORE<small>LOCAL ONLINE SHOP</small></div><button class="cart" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">🛒 কার্ট <span id="count">0</span></button></div></header>
+<header><div class="wrap top"><div class="brand">MUCH MORE<small>LOCAL ONLINE SHOP</small></div><div style="display:flex;gap:8px;align-items:center"><a href="admin.html" style="font-size:12px;text-decoration:none">Admin</a><button class="cart" onclick="document.getElementById('order').scrollIntoView({behavior:'smooth'})">🛒 কার্ট <span id="count">0</span></button></div></div></header>
 <main class="wrap">
 <section class="hero"><div><h1>আপনার এলাকার<br>বিশ্বস্ত অনলাইন শপ</h1><p>পছন্দের পণ্য বেছে নিন, ঘরে বসেই অর্ডার করুন।</p></div><div class="tag">🛍️</div></section>
 <div class="notice">🚚 ডেলিভারি: হাজীগঞ্জ ৫০ টাকা · ফরিদগঞ্জ ৫০ টাকা</div>
@@ -21,7 +21,7 @@
 </main><footer>© MUCH MORE · হাজীগঞ্জ ও ফরিদগঞ্জ, বাংলাদেশ<br>স্থানীয় ক্রেতাদের জন্য অনলাইন শপ</footer>
 <script>
 // নিজের পণ্যের নাম, দাম, ক্যাটাগরি ও ইমোজি এখানে পরিবর্তন করুন।
-const products=[
+const defaultProducts=[
  {name:'চাল (নমুনা)',price:70,unit:'প্রতি কেজি',cat:'গ্রোসারি',emoji:'🍚'},
  {name:'সয়াবিন তেল (নমুনা)',price:180,unit:'প্রতি লিটার',cat:'গ্রোসারি',emoji:'🫗'},
  {name:'ডাল (নমুনা)',price:120,unit:'প্রতি কেজি',cat:'গ্রোসারি',emoji:'🫘'},
@@ -31,6 +31,7 @@ const products=[
  {name:'টিস্যু (নমুনা)',price:50,unit:'প্রতি প্যাকেট',cat:'ঘরোয়া',emoji:'🧻'},
  {name:'পানির বোতল (নমুনা)',price:20,unit:'প্রতি বোতল',cat:'অন্যান্য',emoji:'💧'}
 ];
+let products=[...defaultProducts];
 let cart={};const taka=n=>'৳'+Number(n).toLocaleString('bn-BD');
 function render(){const q=document.getElementById('search').value.toLowerCase(),c=document.getElementById('category').value;document.getElementById('products').innerHTML=products.map((p,i)=>({...p,i})).filter(p=>(c==='সব'||p.cat===c)&&p.name.toLowerCase().includes(q)).map(p=>`<article class="product"><div class="photo">${p.emoji}</div><div class="info"><h3>${p.name}</h3><p>${p.unit}</p><div class="price">${taka(p.price)}</div><button class="add" onclick="add(${p.i})">＋ কার্টে যোগ করুন</button></div></article>`).join('')||'<p>কোনো পণ্য পাওয়া যায়নি।</p>';}
 function add(i){cart[i]=(cart[i]||0)+1;updateCart()}
@@ -38,6 +39,7 @@ function updateCart(){let entries=Object.entries(cart).filter(([i,n])=>n>0),sub=
 function minus(i){cart[i]--;if(cart[i]<=0)delete cart[i];updateCart()}
 function updateTotal(){let sub=Object.entries(cart).reduce((s,[i,n])=>s+products[i].price*n,0),fee=document.getElementById('area').value?50:0;document.getElementById('delivery').textContent=taka(fee);document.getElementById('total').textContent=taka(sub+fee)}
 function sendOrder(){let entries=Object.entries(cart).filter(([i,n])=>n>0);if(!entries.length)return alert('আগে কার্টে পণ্য যোগ করুন।');let area=document.getElementById('area').value,name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();if(!area||!name||!phone||!address)return alert('নাম, মোবাইল, ঠিকানা ও ডেলিভারি এলাকা পূরণ করুন।');let sub=entries.reduce((s,[i,n])=>s+products[i].price*n,0),lines=entries.map(([i,n])=>`${products[i].name} × ${n} = ${taka(products[i].price*n)}`).join('\n');let msg=`নতুন অর্ডার — MUCH MORE\n\n${lines}\n\nপণ্যের মোট: ${taka(sub)}\nডেলিভারি: ${area} — ৳৫০\nসর্বমোট: ${taka(sub+50)}\n\nনাম: ${name}\nমোবাইল: ${phone}\nঠিকানা: ${address}\nপেমেন্ট: Cash on Delivery`;window.open('https://wa.me/8801609442240?text='+encodeURIComponent(msg),'_blank')}
+fetch('products.json').then(r=>{if(!r.ok)throw new Error('no products.json');return r.json()}).then(data=>{if(Array.isArray(data)&&data.length){products=data;render();updateCart()}}).catch(()=>{});
 render();updateCart();
 </script>
 </body></html>
